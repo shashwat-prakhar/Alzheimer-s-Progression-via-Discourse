@@ -1,0 +1,91 @@
+# =============================================================================
+# Alzheimer's Progression Tracking via Discourse
+# PHASE 1 (40%) — Data Loading, Preprocessing, Feature Extraction,
+#                  Label Encoding
+#
+# Project  : Minor Project — UPES
+# Students : Shashwat Prakhar (R292223010) | Shrey Singh Parihar (R214220127)
+# Mentor   : Amit Ranjan
+# Dataset  : DementiaBank / ADReSS corpus (alzheimers_dataset.csv)
+# =============================================================================
+#
+# PHASE 1 COVERS:
+#   Step 1 — Raw data loading & inspection
+#   Step 2 — Column extraction & renaming
+#   Step 3 — Text cleaning  (lowercase, punctuation, whitespace)
+#   Step 4 — Filler token removal  (um, uh, oh, ah …)
+#   Step 5 — Sentence segmentation & tokenization
+#   Step 6 — Discourse-level linguistic feature extraction (13 features)
+#   Step 7 — Label encoding  (dementia / control  →  0 / 1)
+#   Step 8 — Verification outputs  (shape, distributions, sample preview)
+# ============================================================================
+
+
+# =============================================================================
+# STEP 1 — RAW DATA LOADING & INSPECTION
+# =============================================================================
+# The CSV has three columns:
+#   input       : raw speech transcript (spontaneous picture description)
+#   instruction : identical Chinese text in every row — will be dropped
+#   output      : class label  ("dementia"  or  "control")
+
+# =============================================================================
+# STEP 2 — COLUMN EXTRACTION & RENAMING
+# =============================================================================
+# Keep only the two meaningful columns; rename for clarity.
+# The 'instruction' column is constant across all rows and carries no
+# discriminative information, so it is dropped.
+
+# =============================================================================
+# STEP 3 — TEXT CLEANING
+# =============================================================================
+# Operations applied to every transcript:
+#   1. Lowercase entire string
+#   2. Remove leading/trailing whitespace
+#   3. Collapse multiple spaces into one
+#   4. Strip non-alphabetic noise characters (keep apostrophes for contractions)
+#   5. Normalise common transcription artifacts (e.g. "outof" → "out of")
+
+# =============================================================================
+# STEP 4 — FILLER TOKEN REMOVAL
+# =============================================================================
+# Filler words are disfluencies in spontaneous speech ("um", "uh", "oh" …).
+# They are removed BEFORE computing vocabulary-based features (TTR, lexical
+# diversity) so fillers do not inflate or deflate word counts.
+#
+# IMPORTANT: the filler RATE is computed first (before removal) and stored as
+# a separate feature — it is itself a diagnostic signal for cognitive decline.
+
+# =============================================================================
+# STEP 5 — SENTENCE SEGMENTATION & TOKENIZATION
+# =============================================================================
+# Transcripts are split into sentences on  . ! ?
+# Sentences shorter than 4 tokens are considered incomplete utterances.
+# Tokens from the filler-free version are used for lexical feature computation.
+
+# =============================================================================
+# STEP 6 — DISCOURSE-LEVEL LINGUISTIC FEATURE EXTRACTION
+# =============================================================================
+# 13 features are extracted per transcript, covering:
+#   Lexical  : n_tokens, n_unique_words, ttr (type-token ratio)
+#   Syntactic: avg_sent_len, short_sent_rate, n_sentences
+#   Fluency  : filler_rate, rep_rate, hes_rate
+#   Discourse: coherence (Jaccard overlap between consecutive sentences),
+#              sem_drift_var (variance of coherence = topic wandering)
+#   Semantic : pronoun_rate (1st-person use), verb_diversity
+#
+# These are the core "digital biomarkers" described in the synopsis.
+
+# =============================================================================
+# STEP 7 — LABEL ENCODING
+# =============================================================================
+# Convert string labels to integers for scikit-learn compatibility.
+# LabelEncoder assigns alphabetically:
+#   'control'  → 0
+#   'dementia' → 1
+#
+# A copy of the original string labels is retained for interpretability.
+
+# =============================================================================
+# STEP 8 — VERIFICATION & PHASE 1 SUMMARY
+# =============================================================================
